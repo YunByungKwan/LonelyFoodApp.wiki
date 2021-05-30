@@ -2,7 +2,7 @@
 
 - 흐름도
 
-<img src="https://user-images.githubusercontent.com/51109517/120100010-6daa1a00-c179-11eb-81d8-040acd43e105.png" width=700 height=400/>
+![고독한 미식가_프로세스_로그인](https://user-images.githubusercontent.com/51109517/120101210-e57b4300-c17f-11eb-97b3-b40200a7463e.png)
 
 - LoginActivity
 
