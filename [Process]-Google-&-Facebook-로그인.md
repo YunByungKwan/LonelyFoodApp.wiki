@@ -2,7 +2,7 @@
 
 - 흐름도
 
-<img src="https://user-images.githubusercontent.com/51109517/120099812-91209500-c178-11eb-9e15-aabc72f1e46f.png" width=700 height=400/>
+<img src="https://user-images.githubusercontent.com/51109517/120100010-6daa1a00-c179-11eb-81d8-040acd43e105.png" width=700 height=400/>
 
 - LoginActivity
 
