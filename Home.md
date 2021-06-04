@@ -22,12 +22,3 @@
 - 일기 작성 중 swipe를 통한 이미지 삭제 기능
 - 다른 회원 및 공유하기를 통해 다른 사람들의 공유 기능
 
-### :point_right: Architecture
-
-<img src="https://user-images.githubusercontent.com/51109517/115983229-f19d3f00-a5da-11eb-9720-4f27e267a319.png" width=700 height=400/>
-
-### :point_right: Main Class Diagram
-
-<img src="https://user-images.githubusercontent.com/51109517/118401924-91ae2b80-b6a2-11eb-957a-d49f5a03fc2d.png" width=700 height=400/>
-
-<br>
