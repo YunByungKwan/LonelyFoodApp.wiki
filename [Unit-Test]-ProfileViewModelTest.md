@@ -2,60 +2,46 @@
 
 ```kotlin
 @RunWith(MockitoJUnitRunner::class)
-class SearchViewModelTest {
+class ProfileViewModelTest {
     @get:Rule
     var instantExecutorRule: TestRule = InstantTaskExecutorRule()
 
     @Mock
     private lateinit var repository: DiaryRepositoryImpl
 
-    private lateinit var viewModel: SearchViewModel
+    private lateinit var viewModel: ProfileViewModel
 
-    private lateinit var keyword: String
-    private lateinit var placeRes: PlaceRes
+    private lateinit var email: String
+    private lateinit var localResponse: Single<List<Diary>>
 
     @Before
     fun set_up() {
-        viewModel = SearchViewModel(repository)
-        keyword = "홍콩반점"
-        placeRes = PlaceRes("",0,0,0,"",listOf())
+        viewModel = ProfileViewModel(repository)
+        email = "ybg1485@gmail.com"
+        localResponse = Single.just(listOf<Diary>())
     }
 
     @Test
-    fun should_be_called_repo_searchPlace_when_vm_searchPlace_call() {
-        Mockito.`when`(repository.searchPlace(keyword))
-            .thenReturn(Single.just(placeRes))
+    fun should_be_called_repo_getDiaryAll_2_times_when_vm_getDiaryAll_call() {
+        Mockito.`when`(repository.getDiaryAll(email))
+            .thenReturn(DataResponse(localResponse, null))
 
-        viewModel.searchPlace(keyword)
-
-        verify(repository).searchPlace(keyword)
+        viewModel.getDiaryAll(email)
+        verify(repository, Mockito.times(2)).getDiaryAll(email)
     }
 
     @Test
-    fun assert_repo_searchPlace_rx_chaining_when_vm_searchPlace_call() {
-        Mockito.`when`(repository.searchPlace(keyword))
-            .thenReturn(Single.just(placeRes))
+    fun assert_repo_getDiaryAll_rx_chaining_when_vm_getDiaryAll_call() {
+        Mockito.`when`(repository.getDiaryAll(email))
+            .thenReturn(DataResponse(localResponse, null))
 
-        viewModel.searchPlace(keyword)
+        viewModel.getDiaryAll(email)
 
-        repository.searchPlace(keyword)
+        repository.getDiaryAll(email).getLocalResponse()!!
             .test()
             .assertSubscribed()
             .assertComplete()
             .assertNoErrors()
-    }
-
-    @Test
-    fun assert_repo_searchPlace_rx_chaining_when_vm_searchPlace_throw_exception() {
-        Mockito.`when`(repository.searchPlace(keyword))
-            .thenReturn(Single.error { Throwable() })
-
-        viewModel.searchPlace(keyword)
-
-        repository.searchPlace(keyword)
-            .test()
-            .assertSubscribed()
-            .assertNotComplete()
     }
 }
 ```
