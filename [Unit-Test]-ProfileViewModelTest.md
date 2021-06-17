@@ -1,5 +1,3 @@
-# ProfileViewModelTest.kt
-
 ```kotlin
 @RunWith(MockitoJUnitRunner::class)
 class ProfileViewModelTest {
