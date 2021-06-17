@@ -7,37 +7,61 @@ class ProfileViewModelTest {
     var instantExecutorRule: TestRule = InstantTaskExecutorRule()
 
     @Mock
-    private lateinit var repository: DiaryRepositoryImpl
+    private lateinit var repo: DiaryRepositoryImpl
 
-    private lateinit var viewModel: ProfileViewModel
+    private lateinit var vm: ProfileViewModel
 
     private lateinit var email: String
-    private lateinit var localResponse: Single<List<Diary>>
+    private lateinit var path: String
+    private lateinit var diary: Diary
+    private lateinit var mutableLiveData: MutableLiveData<String>
+    private lateinit var diaryList: ArrayList<Diary>
+    private lateinit var localRes: Single<List<Diary>>
+    private lateinit var dataRes: DataResponse<Single<List<Diary>>, Single<Query>>
 
     @Before
-    fun set_up() {
-        viewModel = ProfileViewModel(repository)
+    fun setUp() {
+        RxAndroidPlugins.setInitMainThreadSchedulerHandler{
+            Schedulers.trampoline() }
+        vm = ProfileViewModel(repo)
         email = "ybg1485@gmail.com"
-        localResponse = Single.just(listOf<Diary>())
+        path = ""
+        diary = Diary()
+        diaryList = ArrayList<Diary>()
+        localRes = Single.just(diaryList)
+        dataRes = DataResponse(localRes, null)
+        mutableLiveData = MutableLiveData()
+        mocking()
+    }
+
+    private fun mocking() {
+        Mockito.`when`(repo.getDiaryAll(email))
+            .thenReturn(DataResponse(localRes, null))
     }
 
     @Test
-    fun should_be_called_repo_getDiaryAll_2_times_when_vm_getDiaryAll_call() {
-        Mockito.`when`(repository.getDiaryAll(email))
-            .thenReturn(DataResponse(localResponse, null))
+    fun testIfLiveDataHasValue() {
+        vm.getDiaryAll(email)
+        vm.diaryList.getOrAwaitValue()
+        assertThat(vm.diaryList.value, CoreMatchers.`is`(diaryList))
+    }
+    @Test
+    fun testIfRepoGetDiaryAllIsCalled_2_times() {
+        vm.getDiaryAll(email)
+        verify(repo, Mockito.times(2)).getDiaryAll(email)
+    }
 
-        viewModel.getDiaryAll(email)
-        verify(repository, Mockito.times(2)).getDiaryAll(email)
+    @Test // 수정 필요
+    fun testIfRepoUploadProfileImageIsCalled() {
+        vm.uploadProfileImage(email, path)
+        verify(repo).uploadProfileImage(email, path, mutableLiveData)
     }
 
     @Test
-    fun assert_repo_getDiaryAll_rx_chaining_when_vm_getDiaryAll_call() {
-        Mockito.`when`(repository.getDiaryAll(email))
-            .thenReturn(DataResponse(localResponse, null))
-
-        viewModel.getDiaryAll(email)
-
-        repository.getDiaryAll(email).getLocalResponse()!!
+    fun testGetDiaryAll_local() {
+        vm.getDiaryAll(email)
+        repo.getDiaryAll(email)
+            .getLocalResponse()!!
             .test()
             .assertSubscribed()
             .assertComplete()
