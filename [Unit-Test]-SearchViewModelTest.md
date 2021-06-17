@@ -14,9 +14,24 @@ class SearchViewModelTest {
 
     @Before
     fun set_up() {
+        RxAndroidPlugins.setInitMainThreadSchedulerHandler{
+            Schedulers.trampoline() }
         vm = SearchViewModel(repo)
         keyword = "홍콩반점"
         placeRes = PlaceRes("",0,0,0,"",listOf())
+        mocking()
+    }
+
+    private fun mocking() {
+        Mockito.`when`(repo.searchPlace(keyword))
+            .thenReturn(Single.just(placeRes))
+    }
+
+    @Test
+    fun testIfLiveDataHasValue() {
+        vm.searchPlace(keyword)
+        vm.placeRes.getOrAwaitValue()
+        assertThat(vm.placeRes.value, `is`(placeRes))
     }
 
     @Test
