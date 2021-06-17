@@ -1,5 +1,3 @@
-# MapViewModelTest.kt
-
 ```kotlin
 @RunWith(MockitoJUnitRunner::class)
 class MapViewModelTest {
@@ -7,39 +5,48 @@ class MapViewModelTest {
     var instantExecutorRule: TestRule = InstantTaskExecutorRule()
 
     @Mock
-    private lateinit var repository: DiaryRepositoryImpl
+    private lateinit var repo: DiaryRepositoryImpl
 
-    private lateinit var viewModel: MapViewModel
+    private lateinit var vm: MapViewModel
 
     private lateinit var email: String
-    private lateinit var localResponse: Single<List<Diary>>
-    private lateinit var diary: Diary
+    private lateinit var diaryList: ArrayList<Diary>
+    private lateinit var localRes: Single<List<Diary>>
+    private lateinit var dataRes: DataResponse<Single<List<Diary>>, Single<Query>>
 
     @Before
-    fun set_up() {
-        viewModel = MapViewModel(repository)
+    fun setUp() {
+        RxAndroidPlugins.setInitMainThreadSchedulerHandler{ Schedulers.trampoline() }
+        vm = MapViewModel(repo)
         email = "ybg1485@gmail.com"
-        localResponse = Single.just(listOf<Diary>())
-        diary = Diary()
+        diaryList = ArrayList<Diary>()
+        localRes = Single.just(diaryList)
+        dataRes = DataResponse(localRes, null)
+        mocking()
+    }
+
+    private fun mocking() {
+        Mockito.`when`(repo.getDiaryAll(email)).thenReturn(DataResponse(localRes, null))
     }
 
     @Test
-    fun should_be_called_repo_getDiaryAll_2_times_when_vm_getDiaryAll_call() {
-        Mockito.`when`(repository.getDiaryAll(email))
-            .thenReturn(DataResponse(localResponse, null))
-
-        viewModel.getDiaryAll(email)
-        Mockito.verify(repository, Mockito.times(2)).getDiaryAll(email)
+    fun testIfLiveDataHasValue() {
+        vm.getDiaryAll(email)
+        vm.diaryList.getOrAwaitValue()
+        assertThat(vm.diaryList.value, `is`(diaryList))
     }
 
     @Test
-    fun assert_repo_getDiaryAll_rx_chaining_when_vm_getDiaryAll_call() {
-        Mockito.`when`(repository.getDiaryAll(email))
-            .thenReturn(DataResponse(localResponse, null))
+    fun testIfRepoGetDiaryAllIsCalled_2_times() {
+        vm.getDiaryAll(email)
+        Mockito.verify(repo, Mockito.times(2)).getDiaryAll(email)
+    }
 
-        viewModel.getDiaryAll(email)
-
-        repository.getDiaryAll(email).getLocalResponse()!!
+    @Test
+    fun testGetDiaryAll_local() {
+        vm.getDiaryAll(email)
+        repo.getDiaryAll(email)
+            .getLocalResponse()!!
             .test()
             .assertSubscribed()
             .assertComplete()
