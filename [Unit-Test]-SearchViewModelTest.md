@@ -13,7 +13,7 @@ class SearchViewModelTest {
     private lateinit var placeRes: PlaceRes
 
     @Before
-    fun set_up() {
+    fun setUp() {
         RxAndroidPlugins.setInitMainThreadSchedulerHandler{
             Schedulers.trampoline() }
         vm = SearchViewModel(repo)
